@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/crypto_provider.dart';
 import '../widgets/crypto_list_item.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   late TabController _tabController;
 
@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         icon: const Icon(Icons.clear),
                         onPressed: () {
                           _searchController.clear();
-                          context.read<CryptoProvider>().updateSearchQuery('');
+                          ref.read(cryptoProvider.notifier).updateSearchQuery('');
                         },
                       )
                     : null,
@@ -76,10 +76,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 fillColor: Colors.grey[100],
               ),
               onChanged: (value) {
-                context.read<CryptoProvider>().updateSearchQuery(value);
+                ref.read(cryptoProvider.notifier).updateSearchQuery(value);
               },
               onSubmitted: (value) {
-                context.read<CryptoProvider>().searchCryptocurrencies(value);
+                ref.read(cryptoProvider.notifier).searchCryptocurrencies(value);
               },
             ),
           ),
@@ -99,124 +99,120 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildCryptocurrencyList() {
-    return Consumer<CryptoProvider>(
-      builder: (context, provider, child) {
-        if (provider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
-        }
+    final cryptoState = ref.watch(cryptoProvider);
+    final cryptoNotifier = ref.read(cryptoProvider.notifier);
 
-        if (provider.error.isNotEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 64,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Error: ${provider.error}',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 16,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => provider.refresh(),
-                  child: const Text('Retry'),
-                ),
-              ],
+    if (cryptoState.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (cryptoState.error.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.grey[400],
             ),
-          );
-        }
-
-        final cryptocurrencies = provider.filteredCryptocurrencies;
-
-        if (cryptocurrencies.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.search_off,
-                  size: 64,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'No cryptocurrencies found',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 16,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 16),
+            Text(
+              'Error: ${cryptoState.error}',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 16,
+              ),
+              textAlign: TextAlign.center,
             ),
-          );
-        }
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => cryptoNotifier.refresh(),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
 
-        return RefreshIndicator(
-          onRefresh: () => provider.refresh(),
-          child: ListView.builder(
-            itemCount: cryptocurrencies.length,
-            itemBuilder: (context, index) {
-              return CryptoListItem(crypto: cryptocurrencies[index]);
-            },
-          ),
-        );
-      },
+    final cryptocurrencies = cryptoNotifier.filteredCryptocurrencies;
+
+    if (cryptocurrencies.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search_off,
+              size: 64,
+              color: Colors.grey[400],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No cryptocurrencies found',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => cryptoNotifier.refresh(),
+      child: ListView.builder(
+        itemCount: cryptocurrencies.length,
+        itemBuilder: (context, index) {
+          return CryptoListItem(crypto: cryptocurrencies[index]);
+        },
+      ),
     );
   }
 
   Widget _buildFavoritesList() {
-    return Consumer<CryptoProvider>(
-      builder: (context, provider, child) {
-        final favorites = provider.favorites;
+    final cryptoState = ref.watch(cryptoProvider);
+    final favorites = cryptoState.favorites;
 
-        if (favorites.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.favorite_border,
-                  size: 64,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'No favorites yet',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Tap the heart icon to add cryptocurrencies to your favorites',
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 14,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+    if (favorites.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.favorite_border,
+              size: 64,
+              color: Colors.grey[400],
             ),
-          );
-        }
+            const SizedBox(height: 16),
+            Text(
+              'No favorites yet',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Tap the heart icon to add cryptocurrencies to your favorites',
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
 
-        return ListView.builder(
-          itemCount: favorites.length,
-          itemBuilder: (context, index) {
-            return CryptoListItem(crypto: favorites[index]);
-          },
-        );
+    return ListView.builder(
+      itemCount: favorites.length,
+      itemBuilder: (context, index) {
+        return CryptoListItem(crypto: favorites[index]);
       },
     );
   }
