@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:k_chart/entity/k_line_entity.dart';
 import '../models/crypto_currency.dart';
 
 class CryptoApiService {
@@ -93,6 +94,35 @@ class CryptoApiService {
       return data.map((json) => CryptoCurrency.fromJson(json)).toList();
     } catch (e) {
       throw Exception('Error fetching cryptocurrencies by IDs: $e');
+    }
+  }
+
+  // Returns OHLC candle data for k_chart.
+  // CoinGecko OHLC response: each item is [timestamp_ms, open, high, low, close].
+  static Future<List<KLineEntity>> getOhlc(String coinId, int days) async {
+    try {
+      final response = await _dio.get(
+        '/coins/$coinId/ohlc',
+        queryParameters: {
+          'vs_currency': 'usd',
+          'days': days,
+        },
+      );
+      final List<dynamic> data = response.data;
+      return data.map((item) {
+        final entry = item as List<dynamic>;
+        return KLineEntity.fromCustom(
+          time: (entry[0] as num).toInt(),
+          open: (entry[1] as num).toDouble(),
+          high: (entry[2] as num).toDouble(),
+          low: (entry[3] as num).toDouble(),
+          close: (entry[4] as num).toDouble(),
+          vol: 0,
+          amount: 0,
+        );
+      }).toList();
+    } catch (e) {
+      throw Exception('Error fetching OHLC data: $e');
     }
   }
 }
