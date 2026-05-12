@@ -16,6 +16,8 @@ class CryptoCurrency {
   final int? marketCapRank;
   @JsonKey(name: 'price_change_percentage_24h')
   final double? priceChangePercentage24h;
+  @JsonKey(name: 'total_volume')
+  final double? totalVolume;
 
   CryptoCurrency({
     required this.id,
@@ -26,6 +28,7 @@ class CryptoCurrency {
     this.marketCap,
     this.marketCapRank,
     this.priceChangePercentage24h,
+    this.totalVolume,
   });
 
   factory CryptoCurrency.fromJson(Map<String, dynamic> json) =>
@@ -34,7 +37,6 @@ class CryptoCurrency {
   Map<String, dynamic> toJson() => _$CryptoCurrencyToJson(this);
 
   @override
-  String toString() {
-    return 'CryptoCurrency(id: $id, name: $name, currentPrice: $currentPrice)';
-  }
+  String toString() =>
+      'CryptoCurrency(id: $id, name: $name, currentPrice: $currentPrice)';
 }

@@ -48,6 +48,9 @@ dependencies:
   json_annotation: ^4.9.0
   freezed_annotation: ^2.4.1
 
+  # Charts for crypto data visualization
+  k_chart: ^0.6.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

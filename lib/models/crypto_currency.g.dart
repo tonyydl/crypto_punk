@@ -17,6 +17,7 @@ CryptoCurrency _$CryptoCurrencyFromJson(Map<String, dynamic> json) =>
       marketCapRank: (json['market_cap_rank'] as num?)?.toInt(),
       priceChangePercentage24h: (json['price_change_percentage_24h'] as num?)
           ?.toDouble(),
+      totalVolume: (json['total_volume'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$CryptoCurrencyToJson(CryptoCurrency instance) =>
@@ -29,4 +30,5 @@ Map<String, dynamic> _$CryptoCurrencyToJson(CryptoCurrency instance) =>
       'market_cap': instance.marketCap,
       'market_cap_rank': instance.marketCapRank,
       'price_change_percentage_24h': instance.priceChangePercentage24h,
+      'total_volume': instance.totalVolume,
     };
