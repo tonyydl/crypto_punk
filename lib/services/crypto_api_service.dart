@@ -117,8 +117,8 @@ class CryptoApiService {
           high: (entry[2] as num).toDouble(),
           low: (entry[3] as num).toDouble(),
           close: (entry[4] as num).toDouble(),
-          vol: 0,
-          amount: 0,
+          vol: 0, // CoinGecko OHLC endpoint does not provide per-candle volume
+          amount: null,
         );
       }).toList();
     } catch (e) {
