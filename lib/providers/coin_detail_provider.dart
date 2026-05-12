@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:k_chart/entity/k_line_entity.dart';
+import 'package:k_chart/utils/data_util.dart';
 import '../services/crypto_api_service.dart';
 
 part 'coin_detail_provider.freezed.dart';
@@ -64,8 +65,11 @@ class CoinDetailNotifier extends StateNotifier<CoinDetailState> {
     state = state.copyWith(isLoading: true, error: null, selectedRange: range);
     try {
       final data = await CryptoApiService.getOhlc(coinId, range.days);
+      DataUtil.calculate(data);
+      if (!mounted) return;
       state = state.copyWith(klineData: data, isLoading: false);
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(
         error: 'Failed to load chart data: $e',
         isLoading: false,
