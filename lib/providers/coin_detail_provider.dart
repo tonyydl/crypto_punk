@@ -77,6 +77,8 @@ class CoinDetailNotifier extends StateNotifier<CoinDetailState> {
     if (range == state.selectedRange && state.error == null) return;
     fetchOhlc(range);
   }
+
+  void retry() => fetchOhlc(state.selectedRange);
 }
 
 final coinDetailProvider = StateNotifierProvider.family<

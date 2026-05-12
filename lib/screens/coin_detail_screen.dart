@@ -42,7 +42,7 @@ class CoinDetailScreen extends ConsumerWidget {
           Expanded(
             child: _ChartArea(
               state: state,
-              onRetry: () => notifier.fetchOhlc(state.selectedRange),
+              onRetry: notifier.retry,
             ),
           ),
           _StatsRow(crypto: crypto),
@@ -154,6 +154,9 @@ class _TimeRangeSelector extends StatelessWidget {
 }
 
 class _ChartArea extends StatelessWidget {
+  static final _chartStyle = ChartStyle();
+  static final _chartColors = ChartColors();
+
   final CoinDetailState state;
   final VoidCallback onRetry;
 
@@ -188,8 +191,8 @@ class _ChartArea extends StatelessWidget {
     }
     return KChartWidget(
       state.klineData,
-      ChartStyle(),
-      ChartColors(),
+      _chartStyle,
+      _chartColors,
       isTrendLine: false,
       isLine: false,
       mainState: MainState.NONE,
