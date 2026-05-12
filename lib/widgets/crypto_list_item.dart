@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/crypto_currency.dart';
 import '../providers/crypto_provider.dart';
+import '../screens/coin_detail_screen.dart';
 
 class CryptoListItem extends ConsumerWidget {
   final CryptoCurrency crypto;
@@ -21,23 +22,25 @@ class CryptoListItem extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CoinDetailScreen(crypto: crypto),
+            ),
+          );
+        },
         leading: CircleAvatar(
           backgroundImage: NetworkImage(crypto.image),
           backgroundColor: Colors.grey[200],
         ),
         title: Text(
           crypto.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         subtitle: Text(
           crypto.symbol.toUpperCase(),
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 14,
-          ),
+          style: TextStyle(color: Colors.grey[600], fontSize: 14),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
