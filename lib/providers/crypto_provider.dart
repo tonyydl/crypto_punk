@@ -40,7 +40,7 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
       final cryptocurrencies = await CryptoApiService.getTopCryptocurrencies();
       state = state.copyWith(cryptocurrencies: cryptocurrencies, isLoading: false);
     } catch (e) {
-      state = state.copyWith(error: 'Failed to load cryptocurrencies: $e', isLoading: false);
+      state = state.copyWith(error: _friendlyError(e), isLoading: false);
     }
   }
 
@@ -58,7 +58,7 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
       final cryptocurrencies = await CryptoApiService.searchCryptocurrencies(query);
       state = state.copyWith(cryptocurrencies: cryptocurrencies, isLoading: false);
     } catch (e) {
-      state = state.copyWith(error: 'Failed to search cryptocurrencies: $e', isLoading: false);
+      state = state.copyWith(error: _friendlyError(e), isLoading: false);
     }
   }
 
@@ -119,6 +119,15 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
     } else {
       await fetchTopCryptocurrencies();
     }
+  }
+
+  String _friendlyError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('429')) return '請求太頻繁，請稍候 30 秒後再試';
+    if (msg.contains('SocketException') || msg.contains('connection')) {
+      return '網路連線異常，請檢查網路後重試';
+    }
+    return '載入失敗，請重試';
   }
 }
 
