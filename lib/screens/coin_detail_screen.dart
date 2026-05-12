@@ -186,11 +186,12 @@ class _ChartArea extends StatelessWidget {
         ),
       );
     }
-    if (state.klineData.isEmpty) {
+    final klineData = state.rangeCache[state.selectedRange] ?? [];
+    if (klineData.isEmpty) {
       return const Center(child: Text('No chart data available'));
     }
     return KChartWidget(
-      state.klineData,
+      klineData,
       _chartStyle,
       _chartColors,
       isTrendLine: false,

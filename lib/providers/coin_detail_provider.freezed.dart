@@ -17,7 +17,8 @@ final _privateConstructorUsedError = UnsupportedError(
 
 /// @nodoc
 mixin _$CoinDetailState {
-  List<KLineEntity> get klineData => throw _privateConstructorUsedError;
+  Map<CoinDetailRange, List<KLineEntity>> get rangeCache =>
+      throw _privateConstructorUsedError;
   CoinDetailRange get selectedRange => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
@@ -37,7 +38,7 @@ abstract class $CoinDetailStateCopyWith<$Res> {
   ) = _$CoinDetailStateCopyWithImpl<$Res, CoinDetailState>;
   @useResult
   $Res call({
-    List<KLineEntity> klineData,
+    Map<CoinDetailRange, List<KLineEntity>> rangeCache,
     CoinDetailRange selectedRange,
     bool isLoading,
     String? error,
@@ -59,17 +60,17 @@ class _$CoinDetailStateCopyWithImpl<$Res, $Val extends CoinDetailState>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? klineData = null,
+    Object? rangeCache = null,
     Object? selectedRange = null,
     Object? isLoading = null,
     Object? error = freezed,
   }) {
     return _then(
       _value.copyWith(
-            klineData: null == klineData
-                ? _value.klineData
-                : klineData // ignore: cast_nullable_to_non_nullable
-                      as List<KLineEntity>,
+            rangeCache: null == rangeCache
+                ? _value.rangeCache
+                : rangeCache // ignore: cast_nullable_to_non_nullable
+                      as Map<CoinDetailRange, List<KLineEntity>>,
             selectedRange: null == selectedRange
                 ? _value.selectedRange
                 : selectedRange // ignore: cast_nullable_to_non_nullable
@@ -98,7 +99,7 @@ abstract class _$$CoinDetailStateImplCopyWith<$Res>
   @override
   @useResult
   $Res call({
-    List<KLineEntity> klineData,
+    Map<CoinDetailRange, List<KLineEntity>> rangeCache,
     CoinDetailRange selectedRange,
     bool isLoading,
     String? error,
@@ -119,17 +120,17 @@ class __$$CoinDetailStateImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? klineData = null,
+    Object? rangeCache = null,
     Object? selectedRange = null,
     Object? isLoading = null,
     Object? error = freezed,
   }) {
     return _then(
       _$CoinDetailStateImpl(
-        klineData: null == klineData
-            ? _value._klineData
-            : klineData // ignore: cast_nullable_to_non_nullable
-                  as List<KLineEntity>,
+        rangeCache: null == rangeCache
+            ? _value._rangeCache
+            : rangeCache // ignore: cast_nullable_to_non_nullable
+                  as Map<CoinDetailRange, List<KLineEntity>>,
         selectedRange: null == selectedRange
             ? _value.selectedRange
             : selectedRange // ignore: cast_nullable_to_non_nullable
@@ -151,19 +152,19 @@ class __$$CoinDetailStateImplCopyWithImpl<$Res>
 
 class _$CoinDetailStateImpl implements _CoinDetailState {
   const _$CoinDetailStateImpl({
-    final List<KLineEntity> klineData = const [],
+    final Map<CoinDetailRange, List<KLineEntity>> rangeCache = const {},
     this.selectedRange = CoinDetailRange.day7,
     this.isLoading = false,
     this.error,
-  }) : _klineData = klineData;
+  }) : _rangeCache = rangeCache;
 
-  final List<KLineEntity> _klineData;
+  final Map<CoinDetailRange, List<KLineEntity>> _rangeCache;
   @override
   @JsonKey()
-  List<KLineEntity> get klineData {
-    if (_klineData is EqualUnmodifiableListView) return _klineData;
+  Map<CoinDetailRange, List<KLineEntity>> get rangeCache {
+    if (_rangeCache is EqualUnmodifiableMapView) return _rangeCache;
     // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_klineData);
+    return EqualUnmodifiableMapView(_rangeCache);
   }
 
   @override
@@ -177,7 +178,7 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
 
   @override
   String toString() {
-    return 'CoinDetailState(klineData: $klineData, selectedRange: $selectedRange, isLoading: $isLoading, error: $error)';
+    return 'CoinDetailState(rangeCache: $rangeCache, selectedRange: $selectedRange, isLoading: $isLoading, error: $error)';
   }
 
   @override
@@ -186,8 +187,8 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
         (other.runtimeType == runtimeType &&
             other is _$CoinDetailStateImpl &&
             const DeepCollectionEquality().equals(
-              other._klineData,
-              _klineData,
+              other._rangeCache,
+              _rangeCache,
             ) &&
             (identical(other.selectedRange, selectedRange) ||
                 other.selectedRange == selectedRange) &&
@@ -199,7 +200,7 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
   @override
   int get hashCode => Object.hash(
     runtimeType,
-    const DeepCollectionEquality().hash(_klineData),
+    const DeepCollectionEquality().hash(_rangeCache),
     selectedRange,
     isLoading,
     error,
@@ -219,14 +220,14 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
 
 abstract class _CoinDetailState implements CoinDetailState {
   const factory _CoinDetailState({
-    final List<KLineEntity> klineData,
+    final Map<CoinDetailRange, List<KLineEntity>> rangeCache,
     final CoinDetailRange selectedRange,
     final bool isLoading,
     final String? error,
   }) = _$CoinDetailStateImpl;
 
   @override
-  List<KLineEntity> get klineData;
+  Map<CoinDetailRange, List<KLineEntity>> get rangeCache;
   @override
   CoinDetailRange get selectedRange;
   @override

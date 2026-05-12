@@ -47,7 +47,7 @@ enum CoinDetailRange {
 @freezed
 class CoinDetailState with _$CoinDetailState {
   const factory CoinDetailState({
-    @Default([]) List<KLineEntity> klineData,
+    @Default({}) Map<CoinDetailRange, List<KLineEntity>> rangeCache,
     @Default(CoinDetailRange.day7) CoinDetailRange selectedRange,
     @Default(false) bool isLoading,
     String? error,
@@ -67,22 +67,35 @@ class CoinDetailNotifier extends StateNotifier<CoinDetailState> {
       final data = await CryptoApiService.getOhlc(coinId, range.days);
       DataUtil.calculate(data);
       if (!mounted) return;
-      state = state.copyWith(klineData: data, isLoading: false);
-    } catch (e) {
-      if (!mounted) return;
       state = state.copyWith(
-        error: 'Failed to load chart data: $e',
+        rangeCache: {...state.rangeCache, range: data},
         isLoading: false,
       );
+    } catch (e) {
+      if (!mounted) return;
+      state = state.copyWith(error: _friendlyError(e), isLoading: false);
     }
   }
 
   void selectRange(CoinDetailRange range) {
     if (range == state.selectedRange && state.error == null) return;
+    if (state.rangeCache.containsKey(range)) {
+      state = state.copyWith(selectedRange: range, error: null);
+      return;
+    }
     fetchOhlc(range);
   }
 
   void retry() => fetchOhlc(state.selectedRange);
+
+  String _friendlyError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('429')) return '請求太頻繁，請稍候 30 秒後再試';
+    if (msg.contains('SocketException') || msg.contains('connection')) {
+      return '網路連線異常，請檢查網路後重試';
+    }
+    return '載入圖表失敗，請重試';
+  }
 }
 
 final coinDetailProvider = StateNotifierProvider.family<
