@@ -45,7 +45,7 @@ enum CoinDetailRange {
 
 @freezed
 class CoinDetailState with _$CoinDetailState {
-  factory CoinDetailState({
+  const factory CoinDetailState({
     @Default([]) List<KLineEntity> klineData,
     @Default(CoinDetailRange.day7) CoinDetailRange selectedRange,
     @Default(false) bool isLoading,
@@ -56,7 +56,7 @@ class CoinDetailState with _$CoinDetailState {
 class CoinDetailNotifier extends StateNotifier<CoinDetailState> {
   final String coinId;
 
-  CoinDetailNotifier(this.coinId) : super(CoinDetailState()) {
+  CoinDetailNotifier(this.coinId) : super(const CoinDetailState()) {
     fetchOhlc(CoinDetailRange.day7);
   }
 

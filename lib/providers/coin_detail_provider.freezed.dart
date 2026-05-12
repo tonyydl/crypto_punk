@@ -150,7 +150,7 @@ class __$$CoinDetailStateImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$CoinDetailStateImpl implements _CoinDetailState {
-  _$CoinDetailStateImpl({
+  const _$CoinDetailStateImpl({
     final List<KLineEntity> klineData = const [],
     this.selectedRange = CoinDetailRange.day7,
     this.isLoading = false,
@@ -218,7 +218,7 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
 }
 
 abstract class _CoinDetailState implements CoinDetailState {
-  factory _CoinDetailState({
+  const factory _CoinDetailState({
     final List<KLineEntity> klineData,
     final CoinDetailRange selectedRange,
     final bool isLoading,
