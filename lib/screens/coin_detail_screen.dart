@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:k_chart/flutter_k_chart.dart';
+import '../models/crypto_currency.dart';
+import '../providers/coin_detail_provider.dart';
+
+class CoinDetailScreen extends ConsumerWidget {
+  final CryptoCurrency crypto;
+
+  const CoinDetailScreen({super.key, required this.crypto});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(coinDetailProvider(crypto.id));
+    final notifier = ref.read(coinDetailProvider(crypto.id).notifier);
+    final priceChange = crypto.priceChangePercentage24h ?? 0;
+    final isPositive = priceChange >= 0;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          '${crypto.symbol.toUpperCase()} / ${crypto.name}',
+          style: const TextStyle(color: Colors.white),
+        ),
+        backgroundColor: Colors.deepPurple,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Header(
+            crypto: crypto,
+            isPositive: isPositive,
+            priceChange: priceChange,
+          ),
+          const SizedBox(height: 8),
+          _TimeRangeSelector(
+            selectedRange: state.selectedRange,
+            onRangeSelected: notifier.selectRange,
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _ChartArea(
+              state: state,
+              onRetry: () => notifier.fetchOhlc(state.selectedRange),
+            ),
+          ),
+          _StatsRow(crypto: crypto),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  final CryptoCurrency crypto;
+  final bool isPositive;
+  final double priceChange;
+
+  const _Header({
+    required this.crypto,
+    required this.isPositive,
+    required this.priceChange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundImage: NetworkImage(crypto.image),
+            backgroundColor: Colors.grey[200],
+            radius: 24,
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '\$${crypto.currentPrice.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    isPositive ? Icons.arrow_upward : Icons.arrow_downward,
+                    color: isPositive ? Colors.green : Colors.red,
+                    size: 14,
+                  ),
+                  Text(
+                    '${priceChange.toStringAsFixed(2)}% (24h)',
+                    style: TextStyle(
+                      color: isPositive ? Colors.green : Colors.red,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimeRangeSelector extends StatelessWidget {
+  final CoinDetailRange selectedRange;
+  final ValueChanged<CoinDetailRange> onRangeSelected;
+
+  const _TimeRangeSelector({
+    required this.selectedRange,
+    required this.onRangeSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: CoinDetailRange.values.map((range) {
+          final isSelected = range == selectedRange;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () => onRangeSelected(range),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.deepPurple : Colors.grey[200],
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  range.label,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black87,
+                    fontWeight:
+                        isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _ChartArea extends StatelessWidget {
+  final CoinDetailState state;
+  final VoidCallback onRetry;
+
+  const _ChartArea({required this.state, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (state.error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              state.error!,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: onRetry,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (state.klineData.isEmpty) {
+      return const Center(child: Text('No chart data available'));
+    }
+    return KChartWidget(
+      state.klineData,
+      ChartStyle(),
+      ChartColors(),
+      isTrendLine: false,
+      isLine: false,
+      mainState: MainState.NONE,
+      secondaryState: SecondaryState.NONE,
+      volHidden: false,
+      isTapShowInfoDialog: false,
+    );
+  }
+}
+
+class _StatsRow extends StatelessWidget {
+  final CryptoCurrency crypto;
+
+  const _StatsRow({required this.crypto});
+
+  String _formatLargeNumber(double? value) {
+    if (value == null) return 'N/A';
+    if (value >= 1e12) return '\$${(value / 1e12).toStringAsFixed(2)}T';
+    if (value >= 1e9) return '\$${(value / 1e9).toStringAsFixed(2)}B';
+    if (value >= 1e6) return '\$${(value / 1e6).toStringAsFixed(2)}M';
+    return '\$${value.toStringAsFixed(0)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.grey[300]!)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Market Cap',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                ),
+                Text(
+                  _formatLargeNumber(crypto.marketCap?.toDouble()),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '24h Volume',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                ),
+                Text(
+                  _formatLargeNumber(crypto.totalVolume),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
