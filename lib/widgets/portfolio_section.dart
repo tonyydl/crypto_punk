@@ -217,18 +217,17 @@ class _PortfolioEditSheetState extends ConsumerState<_PortfolioEditSheet> {
             ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               final qty = double.tryParse(_qtyController.text);
               final cost = double.tryParse(_costController.text);
               if (qty != null && qty > 0 && cost != null && cost > 0) {
                 setState(() => _errorText = null);
-                ref
-                    .read(portfolioProvider.notifier)
-                    .setEntry(widget.coinId, qty, cost);
-                Navigator.pop(context);
+                await ref.read(portfolioProvider.notifier).setEntry(
+                    widget.coinId, qty, cost);
+                if (context.mounted) Navigator.pop(context);
               } else {
-                setState(
-                    () => _errorText = '請輸入有效的數量和成本價');
+                setState(() =>
+                    _errorText = '請輸入有效的數量和成本價');
               }
             },
             style: ElevatedButton.styleFrom(
@@ -239,11 +238,11 @@ class _PortfolioEditSheetState extends ConsumerState<_PortfolioEditSheet> {
           if (isEditing) ...[
             const SizedBox(height: 8),
             TextButton(
-              onPressed: () {
-                ref
+              onPressed: () async {
+                await ref
                     .read(portfolioProvider.notifier)
                     .removeEntry(widget.coinId);
-                Navigator.pop(context);
+                if (context.mounted) Navigator.pop(context);
               },
               child: const Text('刪除持倉',
                   style: TextStyle(color: Colors.red)),

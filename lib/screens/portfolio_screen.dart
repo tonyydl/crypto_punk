@@ -13,6 +13,11 @@ class PortfolioScreen extends ConsumerWidget {
     final portfolioState = ref.watch(portfolioProvider);
     final cryptoState = ref.watch(cryptoProvider);
 
+    // Show loading indicator while coin prices are not yet available
+    if (cryptoState.isLoading && cryptoState.cryptocurrencies.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     if (portfolioState.entries.isEmpty) {
       return const Center(
         child: Column(

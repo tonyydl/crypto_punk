@@ -48,9 +48,13 @@ class PortfolioNotifier extends StateNotifier<PortfolioState> {
     final jsonList = prefs.getStringList(_prefsKey) ?? [];
     final entries = <String, PortfolioEntry>{};
     for (final s in jsonList) {
-      final entry = PortfolioEntry.fromJson(
-          Map<String, dynamic>.from(jsonDecode(s) as Map));
-      entries[entry.coinId] = entry;
+      try {
+        final entry = PortfolioEntry.fromJson(
+            Map<String, dynamic>.from(jsonDecode(s) as Map));
+        entries[entry.coinId] = entry;
+      } catch (_) {
+        // skip corrupt or incompatible entry
+      }
     }
     state = state.copyWith(entries: entries);
   }
