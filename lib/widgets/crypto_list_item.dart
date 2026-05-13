@@ -30,9 +30,27 @@ class CryptoListItem extends ConsumerWidget {
             ),
           );
         },
-        leading: CircleAvatar(
-          backgroundImage: NetworkImage(crypto.image),
-          backgroundColor: Colors.grey[200],
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (crypto.marketCapRank != null)
+              SizedBox(
+                width: 32,
+                child: Text(
+                  '#${crypto.marketCapRank}',
+                  style: TextStyle(
+                    color: Colors.grey[500],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            CircleAvatar(
+              backgroundImage: NetworkImage(crypto.image),
+              backgroundColor: Colors.grey[200],
+            ),
+          ],
         ),
         title: Text(
           crypto.name,
