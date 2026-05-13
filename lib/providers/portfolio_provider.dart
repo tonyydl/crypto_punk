@@ -15,15 +15,17 @@ class PortfolioState with _$PortfolioState {
 
 class PortfolioNotifier extends StateNotifier<PortfolioState> {
   static const _prefsKey = 'portfolio_entries';
+  late final Future<void> _initialized;
 
   PortfolioNotifier() : super(const PortfolioState()) {
-    _loadEntries();
+    _initialized = _loadEntries();
   }
 
   PortfolioEntry? getEntry(String coinId) => state.entries[coinId];
 
   Future<void> setEntry(
       String coinId, double quantity, double avgCostPrice) async {
+    await _initialized;
     final entry = PortfolioEntry(
       coinId: coinId,
       quantity: quantity,
@@ -34,6 +36,7 @@ class PortfolioNotifier extends StateNotifier<PortfolioState> {
   }
 
   Future<void> removeEntry(String coinId) async {
+    await _initialized;
     final updated = Map<String, PortfolioEntry>.from(state.entries)
       ..remove(coinId);
     state = state.copyWith(entries: updated);
