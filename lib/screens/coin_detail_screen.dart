@@ -34,9 +34,11 @@ class CoinDetailScreen extends ConsumerWidget {
             priceChange: priceChange,
           ),
           const SizedBox(height: 8),
-          _TimeRangeSelector(
+          _ChartControlsRow(
             selectedRange: state.selectedRange,
             onRangeSelected: notifier.selectRange,
+            isLine: state.isLine,
+            onToggleChartType: notifier.toggleChartType,
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -109,13 +111,17 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _TimeRangeSelector extends StatelessWidget {
+class _ChartControlsRow extends StatelessWidget {
   final CoinDetailRange selectedRange;
   final ValueChanged<CoinDetailRange> onRangeSelected;
+  final bool isLine;
+  final VoidCallback onToggleChartType;
 
-  const _TimeRangeSelector({
+  const _ChartControlsRow({
     required this.selectedRange,
     required this.onRangeSelected,
+    required this.isLine,
+    required this.onToggleChartType,
   });
 
   @override
@@ -123,31 +129,80 @@ class _TimeRangeSelector extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
-        children: CoinDetailRange.values.map((range) {
-          final isSelected = range == selectedRange;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () => onRangeSelected(range),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.deepPurple : Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  range.label,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black87,
-                    fontWeight:
-                        isSelected ? FontWeight.bold : FontWeight.normal,
-                    fontSize: 13,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: CoinDetailRange.values.map((range) {
+              final isSelected = range == selectedRange;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: () => onRangeSelected(range),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.deepPurple : Colors.grey[200],
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      range.label,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black87,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ),
+              );
+            }).toList(),
+          ),
+          GestureDetector(
+            onTap: onToggleChartType,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ChartTypeButton(label: '折線', isSelected: isLine),
+                  _ChartTypeButton(label: 'K棒', isSelected: !isLine),
+                ],
               ),
             ),
-          );
-        }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChartTypeButton extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+
+  const _ChartTypeButton({required this.label, required this.isSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.deepPurple : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: isSelected ? Colors.white : Colors.black87,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          fontSize: 13,
+        ),
       ),
     );
   }
@@ -195,8 +250,8 @@ class _ChartArea extends StatelessWidget {
       _chartStyle,
       _chartColors,
       isTrendLine: false,
-      isLine: false,
-      mainState: MainState.NONE,
+      isLine: state.isLine,
+      mainState: MainState.MA,
       secondaryState: SecondaryState.NONE,
       volHidden: false,
       isTapShowInfoDialog: false,
