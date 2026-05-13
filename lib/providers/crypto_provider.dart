@@ -12,6 +12,9 @@ class CryptoState with _$CryptoState {
     @Default([]) List<CryptoCurrency> cryptocurrencies,
     @Default([]) List<CryptoCurrency> favorites,
     @Default(false) bool isLoading,
+    @Default(false) bool isLoadingMore,
+    @Default(true) bool hasMore,
+    @Default(1) int currentPage,
     @Default('') String error,
     @Default('') String searchQuery,
   }) = _CryptoState;
@@ -34,13 +37,39 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
   }
 
   Future<void> fetchTopCryptocurrencies() async {
-    state = state.copyWith(isLoading: true, error: '');
-
+    state = state.copyWith(
+        isLoading: true, error: '', currentPage: 1, hasMore: true);
     try {
-      final cryptocurrencies = await CryptoApiService.getTopCryptocurrencies();
-      state = state.copyWith(cryptocurrencies: cryptocurrencies, isLoading: false);
+      final coins = await CryptoApiService.getTopCryptocurrencies(page: 1);
+      state = state.copyWith(
+        cryptocurrencies: coins,
+        isLoading: false,
+        currentPage: 1,
+        hasMore: coins.length >= 20,
+      );
     } catch (e) {
       state = state.copyWith(error: _friendlyError(e), isLoading: false);
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (state.isLoadingMore || !state.hasMore || state.searchQuery.isNotEmpty) {
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true, error: '');
+    try {
+      final nextPage = state.currentPage + 1;
+      final coins =
+          await CryptoApiService.getTopCryptocurrencies(page: nextPage);
+      state = state.copyWith(
+        cryptocurrencies: [...state.cryptocurrencies, ...coins],
+        isLoadingMore: false,
+        currentPage: nextPage,
+        hasMore: coins.length >= 20,
+      );
+    } catch (e) {
+      state = state.copyWith(
+          isLoadingMore: false, error: _friendlyError(e));
     }
   }
 

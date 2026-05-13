@@ -21,6 +21,9 @@ mixin _$CryptoState {
       throw _privateConstructorUsedError;
   List<CryptoCurrency> get favorites => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
+  bool get isLoadingMore => throw _privateConstructorUsedError;
+  bool get hasMore => throw _privateConstructorUsedError;
+  int get currentPage => throw _privateConstructorUsedError;
   String get error => throw _privateConstructorUsedError;
   String get searchQuery => throw _privateConstructorUsedError;
 
@@ -42,6 +45,9 @@ abstract class $CryptoStateCopyWith<$Res> {
     List<CryptoCurrency> cryptocurrencies,
     List<CryptoCurrency> favorites,
     bool isLoading,
+    bool isLoadingMore,
+    bool hasMore,
+    int currentPage,
     String error,
     String searchQuery,
   });
@@ -65,6 +71,9 @@ class _$CryptoStateCopyWithImpl<$Res, $Val extends CryptoState>
     Object? cryptocurrencies = null,
     Object? favorites = null,
     Object? isLoading = null,
+    Object? isLoadingMore = null,
+    Object? hasMore = null,
+    Object? currentPage = null,
     Object? error = null,
     Object? searchQuery = null,
   }) {
@@ -82,6 +91,18 @@ class _$CryptoStateCopyWithImpl<$Res, $Val extends CryptoState>
                 ? _value.isLoading
                 : isLoading // ignore: cast_nullable_to_non_nullable
                       as bool,
+            isLoadingMore: null == isLoadingMore
+                ? _value.isLoadingMore
+                : isLoadingMore // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            hasMore: null == hasMore
+                ? _value.hasMore
+                : hasMore // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            currentPage: null == currentPage
+                ? _value.currentPage
+                : currentPage // ignore: cast_nullable_to_non_nullable
+                      as int,
             error: null == error
                 ? _value.error
                 : error // ignore: cast_nullable_to_non_nullable
@@ -109,6 +130,9 @@ abstract class _$$CryptoStateImplCopyWith<$Res>
     List<CryptoCurrency> cryptocurrencies,
     List<CryptoCurrency> favorites,
     bool isLoading,
+    bool isLoadingMore,
+    bool hasMore,
+    int currentPage,
     String error,
     String searchQuery,
   });
@@ -131,6 +155,9 @@ class __$$CryptoStateImplCopyWithImpl<$Res>
     Object? cryptocurrencies = null,
     Object? favorites = null,
     Object? isLoading = null,
+    Object? isLoadingMore = null,
+    Object? hasMore = null,
+    Object? currentPage = null,
     Object? error = null,
     Object? searchQuery = null,
   }) {
@@ -148,6 +175,18 @@ class __$$CryptoStateImplCopyWithImpl<$Res>
             ? _value.isLoading
             : isLoading // ignore: cast_nullable_to_non_nullable
                   as bool,
+        isLoadingMore: null == isLoadingMore
+            ? _value.isLoadingMore
+            : isLoadingMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        hasMore: null == hasMore
+            ? _value.hasMore
+            : hasMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        currentPage: null == currentPage
+            ? _value.currentPage
+            : currentPage // ignore: cast_nullable_to_non_nullable
+                  as int,
         error: null == error
             ? _value.error
             : error // ignore: cast_nullable_to_non_nullable
@@ -168,6 +207,9 @@ class _$CryptoStateImpl implements _CryptoState {
     final List<CryptoCurrency> cryptocurrencies = const [],
     final List<CryptoCurrency> favorites = const [],
     this.isLoading = false,
+    this.isLoadingMore = false,
+    this.hasMore = true,
+    this.currentPage = 1,
     this.error = '',
     this.searchQuery = '',
   }) : _cryptocurrencies = cryptocurrencies,
@@ -197,6 +239,15 @@ class _$CryptoStateImpl implements _CryptoState {
   final bool isLoading;
   @override
   @JsonKey()
+  final bool isLoadingMore;
+  @override
+  @JsonKey()
+  final bool hasMore;
+  @override
+  @JsonKey()
+  final int currentPage;
+  @override
+  @JsonKey()
   final String error;
   @override
   @JsonKey()
@@ -204,7 +255,7 @@ class _$CryptoStateImpl implements _CryptoState {
 
   @override
   String toString() {
-    return 'CryptoState(cryptocurrencies: $cryptocurrencies, favorites: $favorites, isLoading: $isLoading, error: $error, searchQuery: $searchQuery)';
+    return 'CryptoState(cryptocurrencies: $cryptocurrencies, favorites: $favorites, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasMore: $hasMore, currentPage: $currentPage, error: $error, searchQuery: $searchQuery)';
   }
 
   @override
@@ -222,6 +273,11 @@ class _$CryptoStateImpl implements _CryptoState {
             ) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.isLoadingMore, isLoadingMore) ||
+                other.isLoadingMore == isLoadingMore) &&
+            (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
+            (identical(other.currentPage, currentPage) ||
+                other.currentPage == currentPage) &&
             (identical(other.error, error) || other.error == error) &&
             (identical(other.searchQuery, searchQuery) ||
                 other.searchQuery == searchQuery));
@@ -233,6 +289,9 @@ class _$CryptoStateImpl implements _CryptoState {
     const DeepCollectionEquality().hash(_cryptocurrencies),
     const DeepCollectionEquality().hash(_favorites),
     isLoading,
+    isLoadingMore,
+    hasMore,
+    currentPage,
     error,
     searchQuery,
   );
@@ -251,6 +310,9 @@ abstract class _CryptoState implements CryptoState {
     final List<CryptoCurrency> cryptocurrencies,
     final List<CryptoCurrency> favorites,
     final bool isLoading,
+    final bool isLoadingMore,
+    final bool hasMore,
+    final int currentPage,
     final String error,
     final String searchQuery,
   }) = _$CryptoStateImpl;
@@ -261,6 +323,12 @@ abstract class _CryptoState implements CryptoState {
   List<CryptoCurrency> get favorites;
   @override
   bool get isLoading;
+  @override
+  bool get isLoadingMore;
+  @override
+  bool get hasMore;
+  @override
+  int get currentPage;
   @override
   String get error;
   @override

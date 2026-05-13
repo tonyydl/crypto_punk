@@ -179,9 +179,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
     return RefreshIndicator(
       onRefresh: () => cryptoNotifier.refresh(),
       child: ListView.builder(
-        itemCount: cryptocurrencies.length,
+        itemCount: cryptocurrencies.length + 1,
         itemBuilder: (context, index) {
-          return CryptoListItem(crypto: cryptocurrencies[index]);
+          if (index < cryptocurrencies.length) {
+            return CryptoListItem(crypto: cryptocurrencies[index]);
+          }
+          // Bottom: load more button or end indicator (search mode hides it)
+          if (cryptoState.searchQuery.isNotEmpty) {
+            return const SizedBox.shrink();
+          }
+          if (cryptoState.isLoadingMore) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (!cryptoState.hasMore) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: Text('已顯示所有幣種',
+                    style: TextStyle(color: Colors.grey[500], fontSize: 13)),
+              ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            child: OutlinedButton(
+              onPressed: () => cryptoNotifier.loadMore(),
+              child: const Text('載入更多'),
+            ),
+          );
         },
       ),
     );

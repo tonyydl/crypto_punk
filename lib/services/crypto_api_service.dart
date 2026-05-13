@@ -15,7 +15,8 @@ class CryptoApiService {
     },
   ));
 
-  static Future<List<CryptoCurrency>> getTopCryptocurrencies({int limit = 10}) async {
+  static Future<List<CryptoCurrency>> getTopCryptocurrencies(
+      {int limit = 20, int page = 1}) async {
     try {
       final response = await _dio.get(
         '/coins/markets',
@@ -23,7 +24,7 @@ class CryptoApiService {
           'vs_currency': 'usd',
           'order': 'market_cap_desc',
           'per_page': limit,
-          'page': 1,
+          'page': page,
           'sparkline': false,
         },
       );
