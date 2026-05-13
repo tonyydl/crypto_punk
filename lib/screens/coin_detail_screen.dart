@@ -160,20 +160,25 @@ class _ChartControlsRow extends StatelessWidget {
               );
             }).toList(),
           ),
-          GestureDetector(
-            onTap: onToggleChartType,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ChartTypeButton(label: '折線', isSelected: isLine),
-                  _ChartTypeButton(label: 'K棒', isSelected: !isLine),
-                ],
-              ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(16),
+              // clipBehavior prevents inner pill from bleeding outside rounded corners
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: isLine ? null : onToggleChartType,
+                  child: _ChartTypeButton(label: '折線', isSelected: isLine),
+                ),
+                GestureDetector(
+                  onTap: isLine ? onToggleChartType : null,
+                  child: _ChartTypeButton(label: 'K棒', isSelected: !isLine),
+                ),
+              ],
             ),
           ),
         ],
@@ -245,6 +250,7 @@ class _ChartArea extends StatelessWidget {
     if (klineData.isEmpty) {
       return const Center(child: Text('No chart data available'));
     }
+    // Note: k_chart only renders MA lines in candle mode (isLine: false)
     return KChartWidget(
       klineData,
       _chartStyle,
@@ -255,6 +261,7 @@ class _ChartArea extends StatelessWidget {
       secondaryState: SecondaryState.NONE,
       volHidden: false,
       isTapShowInfoDialog: false,
+      maDayList: const [5, 10, 20],
     );
   }
 }
