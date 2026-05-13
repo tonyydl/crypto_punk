@@ -12,8 +12,6 @@ class PortfolioSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entry = ref.watch(portfolioProvider).entries[crypto.id];
-    final notifier = ref.read(portfolioProvider.notifier);
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -22,22 +20,20 @@ class PortfolioSection extends ConsumerWidget {
       ),
       child: entry == null
           ? TextButton.icon(
-              onPressed: () =>
-                  _showEditSheet(context, notifier, null),
+              onPressed: () => _showEditSheet(context, null),
               icon: const Icon(Icons.add),
               label: const Text('加入持倉'),
             )
           : _PortfolioDetails(
               crypto: crypto,
               entry: entry,
-              onEdit: () => _showEditSheet(context, notifier, entry),
+              onEdit: () => _showEditSheet(context, entry),
             ),
     );
   }
 
   void _showEditSheet(
     BuildContext context,
-    PortfolioNotifier notifier,
     PortfolioEntry? entry,
   ) {
     showModalBottomSheet(
@@ -46,7 +42,6 @@ class PortfolioSection extends ConsumerWidget {
       builder: (_) => _PortfolioEditSheet(
         coinId: crypto.id,
         symbol: crypto.symbol,
-        notifier: notifier,
         initialQuantity: entry?.quantity,
         initialCost: entry?.avgCostPrice,
       ),
@@ -134,28 +129,28 @@ class _Row extends StatelessWidget {
   }
 }
 
-class _PortfolioEditSheet extends StatefulWidget {
+class _PortfolioEditSheet extends ConsumerStatefulWidget {
   final String coinId;
   final String symbol;
-  final PortfolioNotifier notifier;
   final double? initialQuantity;
   final double? initialCost;
 
   const _PortfolioEditSheet({
     required this.coinId,
     required this.symbol,
-    required this.notifier,
     this.initialQuantity,
     this.initialCost,
   });
 
   @override
-  State<_PortfolioEditSheet> createState() => _PortfolioEditSheetState();
+  ConsumerState<_PortfolioEditSheet> createState() =>
+      _PortfolioEditSheetState();
 }
 
-class _PortfolioEditSheetState extends State<_PortfolioEditSheet> {
+class _PortfolioEditSheetState extends ConsumerState<_PortfolioEditSheet> {
   late final TextEditingController _qtyController;
   late final TextEditingController _costController;
+  String? _errorText;
 
   @override
   void initState() {
@@ -212,14 +207,28 @@ class _PortfolioEditSheetState extends State<_PortfolioEditSheet> {
               border: OutlineInputBorder(),
             ),
           ),
+          if (_errorText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _errorText!,
+                style: const TextStyle(color: Colors.red, fontSize: 13),
+              ),
+            ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
               final qty = double.tryParse(_qtyController.text);
               final cost = double.tryParse(_costController.text);
               if (qty != null && qty > 0 && cost != null && cost > 0) {
-                widget.notifier.setEntry(widget.coinId, qty, cost);
+                setState(() => _errorText = null);
+                ref
+                    .read(portfolioProvider.notifier)
+                    .setEntry(widget.coinId, qty, cost);
                 Navigator.pop(context);
+              } else {
+                setState(
+                    () => _errorText = '請輸入有效的數量和成本價');
               }
             },
             style: ElevatedButton.styleFrom(
@@ -231,7 +240,9 @@ class _PortfolioEditSheetState extends State<_PortfolioEditSheet> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: () {
-                widget.notifier.removeEntry(widget.coinId);
+                ref
+                    .read(portfolioProvider.notifier)
+                    .removeEntry(widget.coinId);
                 Navigator.pop(context);
               },
               child: const Text('刪除持倉',
