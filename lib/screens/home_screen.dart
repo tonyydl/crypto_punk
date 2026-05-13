@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/crypto_provider.dart';
@@ -14,15 +15,18 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   late TabController _tabController;
+  Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     _tabController.dispose();
     super.dispose();
@@ -46,7 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
           tabs: const [
-            Tab(text: 'Top Coins'),
+            Tab(text: 'Coins'),
             Tab(text: 'Favorites'),
             Tab(text: 'Portfolio'),
           ],
@@ -54,37 +58,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
       ),
       body: Column(
         children: [
-          // Search Bar
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search cryptocurrencies...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          ref.read(cryptoProvider.notifier).updateSearchQuery('');
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(25),
+          // Search Bar — hidden on Portfolio tab
+          if (_tabController.index != 2)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search all cryptocurrencies...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _debounce?.cancel();
+                            _searchController.clear();
+                            ref
+                                .read(cryptoProvider.notifier)
+                                .searchCryptocurrencies('');
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey[100],
                 ),
-                filled: true,
-                fillColor: Colors.grey[100],
+                onChanged: (value) {
+                  setState(() {}); // rebuild suffix icon
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                    ref
+                        .read(cryptoProvider.notifier)
+                        .searchCryptocurrencies(value);
+                  });
+                },
               ),
-              onChanged: (value) {
-                ref.read(cryptoProvider.notifier).updateSearchQuery(value);
-              },
-              onSubmitted: (value) {
-                ref.read(cryptoProvider.notifier).searchCryptocurrencies(value);
-              },
             ),
-          ),
           // Tab View
           Expanded(
             child: TabBarView(
