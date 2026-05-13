@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:k_chart/flutter_k_chart.dart';
 import '../models/crypto_currency.dart';
 import '../providers/coin_detail_provider.dart';
+import '../widgets/portfolio_section.dart';
 
 class CoinDetailScreen extends ConsumerWidget {
   final CryptoCurrency crypto;
@@ -48,6 +49,7 @@ class CoinDetailScreen extends ConsumerWidget {
             ),
           ),
           _StatsRow(crypto: crypto),
+          PortfolioSection(crypto: crypto),
         ],
       ),
     );
