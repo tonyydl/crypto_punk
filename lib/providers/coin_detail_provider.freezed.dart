@@ -22,6 +22,7 @@ mixin _$CoinDetailState {
   CoinDetailRange get selectedRange => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
+  bool get isLine => throw _privateConstructorUsedError;
 
   /// Create a copy of CoinDetailState
   /// with the given fields replaced by the non-null parameter values.
@@ -42,6 +43,7 @@ abstract class $CoinDetailStateCopyWith<$Res> {
     CoinDetailRange selectedRange,
     bool isLoading,
     String? error,
+    bool isLine,
   });
 }
 
@@ -64,6 +66,7 @@ class _$CoinDetailStateCopyWithImpl<$Res, $Val extends CoinDetailState>
     Object? selectedRange = null,
     Object? isLoading = null,
     Object? error = freezed,
+    Object? isLine = null,
   }) {
     return _then(
       _value.copyWith(
@@ -83,6 +86,10 @@ class _$CoinDetailStateCopyWithImpl<$Res, $Val extends CoinDetailState>
                 ? _value.error
                 : error // ignore: cast_nullable_to_non_nullable
                       as String?,
+            isLine: null == isLine
+                ? _value.isLine
+                : isLine // ignore: cast_nullable_to_non_nullable
+                      as bool,
           )
           as $Val,
     );
@@ -103,6 +110,7 @@ abstract class _$$CoinDetailStateImplCopyWith<$Res>
     CoinDetailRange selectedRange,
     bool isLoading,
     String? error,
+    bool isLine,
   });
 }
 
@@ -124,6 +132,7 @@ class __$$CoinDetailStateImplCopyWithImpl<$Res>
     Object? selectedRange = null,
     Object? isLoading = null,
     Object? error = freezed,
+    Object? isLine = null,
   }) {
     return _then(
       _$CoinDetailStateImpl(
@@ -143,6 +152,10 @@ class __$$CoinDetailStateImplCopyWithImpl<$Res>
             ? _value.error
             : error // ignore: cast_nullable_to_non_nullable
                   as String?,
+        isLine: null == isLine
+            ? _value.isLine
+            : isLine // ignore: cast_nullable_to_non_nullable
+                  as bool,
       ),
     );
   }
@@ -156,6 +169,7 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
     this.selectedRange = CoinDetailRange.day7,
     this.isLoading = false,
     this.error,
+    this.isLine = false,
   }) : _rangeCache = rangeCache;
 
   final Map<CoinDetailRange, List<KLineEntity>> _rangeCache;
@@ -175,10 +189,13 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
   final bool isLoading;
   @override
   final String? error;
+  @override
+  @JsonKey()
+  final bool isLine;
 
   @override
   String toString() {
-    return 'CoinDetailState(rangeCache: $rangeCache, selectedRange: $selectedRange, isLoading: $isLoading, error: $error)';
+    return 'CoinDetailState(rangeCache: $rangeCache, selectedRange: $selectedRange, isLoading: $isLoading, error: $error, isLine: $isLine)';
   }
 
   @override
@@ -194,7 +211,8 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
                 other.selectedRange == selectedRange) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
-            (identical(other.error, error) || other.error == error));
+            (identical(other.error, error) || other.error == error) &&
+            (identical(other.isLine, isLine) || other.isLine == isLine));
   }
 
   @override
@@ -204,6 +222,7 @@ class _$CoinDetailStateImpl implements _CoinDetailState {
     selectedRange,
     isLoading,
     error,
+    isLine,
   );
 
   /// Create a copy of CoinDetailState
@@ -224,6 +243,7 @@ abstract class _CoinDetailState implements CoinDetailState {
     final CoinDetailRange selectedRange,
     final bool isLoading,
     final String? error,
+    final bool isLine,
   }) = _$CoinDetailStateImpl;
 
   @override
@@ -234,6 +254,8 @@ abstract class _CoinDetailState implements CoinDetailState {
   bool get isLoading;
   @override
   String? get error;
+  @override
+  bool get isLine;
 
   /// Create a copy of CoinDetailState
   /// with the given fields replaced by the non-null parameter values.

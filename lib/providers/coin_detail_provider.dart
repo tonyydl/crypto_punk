@@ -51,6 +51,7 @@ class CoinDetailState with _$CoinDetailState {
     @Default(CoinDetailRange.day7) CoinDetailRange selectedRange,
     @Default(false) bool isLoading,
     String? error,
+    @Default(false) bool isLine,
   }) = _CoinDetailState;
 }
 
@@ -87,6 +88,8 @@ class CoinDetailNotifier extends StateNotifier<CoinDetailState> {
   }
 
   void retry() => fetchOhlc(state.selectedRange);
+
+  void toggleChartType() => state = state.copyWith(isLine: !state.isLine);
 
   String _friendlyError(Object e) {
     final msg = e.toString();
