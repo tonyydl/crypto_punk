@@ -2,18 +2,47 @@ import 'package:dio/dio.dart';
 import 'package:k_chart/entity/k_line_entity.dart';
 import '../models/crypto_currency.dart';
 
+// Retries once on 429 after a delay, transparent to callers.
+class _RateLimitInterceptor extends Interceptor {
+  final Dio dio;
+  static const _retryDelay = Duration(seconds: 8);
+
+  _RateLimitInterceptor(this.dio);
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    if (err.response?.statusCode == 429) {
+      await Future.delayed(_retryDelay);
+      try {
+        final response = await dio.fetch(err.requestOptions);
+        handler.resolve(response);
+        return;
+      } catch (_) {
+        // retry failed — fall through to original error
+      }
+    }
+    handler.next(err);
+  }
+}
+
 class CryptoApiService {
   static const String _baseUrl = 'https://api.coingecko.com/api/v3';
-  static final Dio _dio = Dio(BaseOptions(
-    baseUrl: _baseUrl,
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    sendTimeout: const Duration(seconds: 30),
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    },
-  ));
+  static final Dio _dio = _buildDio();
+
+  static Dio _buildDio() {
+    final dio = Dio(BaseOptions(
+      baseUrl: _baseUrl,
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+    ));
+    dio.interceptors.add(_RateLimitInterceptor(dio));
+    return dio;
+  }
 
   static Future<List<CryptoCurrency>> getTopCryptocurrencies(
       {int limit = 20, int page = 1}) async {
