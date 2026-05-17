@@ -5,7 +5,7 @@ import '../models/crypto_currency.dart';
 // Retries once on 429 after a delay, transparent to callers.
 class _RateLimitInterceptor extends Interceptor {
   final Dio dio;
-  static const _retryDelay = Duration(seconds: 8);
+  static const _retryDelay = Duration(seconds: 30);
 
   _RateLimitInterceptor(this.dio);
 
