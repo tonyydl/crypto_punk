@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -114,14 +115,35 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final favoritesJson = prefs.getStringList('favorites') ?? [];
-
-      final favorites = favoritesJson.map((jsonString) {
-        final Map<String, dynamic> json = Map<String, dynamic>.from(
-          Uri.splitQueryString(jsonString)
-        );
-        return CryptoCurrency.fromJson(json);
-      }).toList();
-
+      final favorites = <CryptoCurrency>[];
+      for (final s in favoritesJson) {
+        try {
+          // New format: JSON string
+          favorites.add(CryptoCurrency.fromJson(
+              Map<String, dynamic>.from(jsonDecode(s) as Map)));
+        } catch (_) {
+          try {
+            // Legacy format: URI query string (all values are strings)
+            // Convert numeric fields back to their proper types
+            final raw = Uri.splitQueryString(s);
+            favorites.add(CryptoCurrency.fromJson({
+              'id': raw['id'] ?? '',
+              'symbol': raw['symbol'] ?? '',
+              'name': raw['name'] ?? '',
+              'image': raw['image'] ?? '',
+              'current_price': num.tryParse(raw['current_price'] ?? '0') ?? 0,
+              'market_cap': int.tryParse(raw['market_cap'] ?? ''),
+              'market_cap_rank': int.tryParse(raw['market_cap_rank'] ?? ''),
+              'price_change_percentage_24h':
+                  double.tryParse(raw['price_change_percentage_24h'] ?? ''),
+              'total_volume':
+                  double.tryParse(raw['total_volume'] ?? ''),
+            }));
+          } catch (_) {
+            // skip corrupt entry
+          }
+        }
+      }
       state = state.copyWith(favorites: favorites);
     } catch (e) {
       state = state.copyWith(error: 'Failed to load favorites: $e');
@@ -131,11 +153,9 @@ class CryptoNotifier extends StateNotifier<CryptoState> {
   Future<void> _saveFavorites() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final favoritesJson = state.favorites.map((crypto) {
-        final json = crypto.toJson();
-        return Uri(queryParameters: json.map((key, value) => MapEntry(key, value.toString()))).query;
-      }).toList();
-
+      final favoritesJson = state.favorites
+          .map((crypto) => jsonEncode(crypto.toJson()))
+          .toList();
       await prefs.setStringList('favorites', favoritesJson);
     } catch (e) {
       state = state.copyWith(error: 'Failed to save favorites: $e');
